@@ -1,32 +1,28 @@
-# Edge AI Anomaly Detection: Resolving the Trilemma
+# OptiQC · Industrial defect detection on a CPU
 
-A fast, memory-efficient, few-shot ($N \le 10$) industrial anomaly detection system optimized for
-CPU-bound edge gateways. This repository contains the official prototype for the CMPSC 580 Junior
-Seminar research project: *"Quantization-EVT Coupling and Morphological Boundaries in Few-Shot
-CPU-Constrained Industrial Anomaly Detection."*
+Can a visual inspection system find defects with only ten reference images per category? I tested how much detection quality a smaller search index gives up in exchange for faster retrieval on a CPU.
 
----
+[Inspect a bottle example](images/bottle_m16_heatmap_rank1.png) · [Run the demo](src/run_demo.py) · [Read the research report](docs/Javier_Bejarano_Research_Report.pdf.pdf) · [See the benchmark](#benchmark)
 
-## 📌 Overview
+![Bottle inspection example showing where the detector found an anomaly](images/bottle_m16_heatmap_rank1.png)
 
-Modern industrial visual inspection faces an **Edge AI Trilemma**: balancing geometric robustness,
-memory footprint, and retrieval latency. This pipeline resolves the trilemma by replacing standard
-exact-search memory banks with a symmetry-aware, quantized retrieval system.
+### How to read an inspection
 
-**Key Architectural Features:**
+The detector compares regions of a new image with a bank of features from normal examples. The heatmap highlights unusual regions. A separate pixel threshold turns the heatmap into a binary mask. The image score and its own threshold determine the overall decision.
 
-- **$p4m$ Symmetry Augmentation:** Offline manifold expansion resolving right-angle rotational
-  blindness for directional geometries.
-- **8-bit FAISS IVF-PQ Memory Bank:** Compresses the feature index by >10x (450 MB → 38 MB) while
-  preserving defect-discriminative structure.
-- **EVT Thresholding:** Calibration-free, automated pass/fail boundaries modeled on Extreme Value
-  Theory (GPD tail fitting).
-- **CPU-Optimized:** Achieves a **12.73 ms retrieval-stage latency** on standard consumer CPUs with
-  no GPU required.
+### What changed with 8-bit compression
 
----
+| Measure | Baseline | 8-bit FAISS IVF-PQ |
+| --- | ---: | ---: |
+| CPU retrieval time | 658 ms | 12.73 ms |
+| Index memory | 450 MB | 38 MB |
+| Image AUROC | 0.933 | 0.779 |
 
-## ⚙️ Installation & Setup (Works on Any Laptop)
+Retrieval was about **52× faster**, but image AUROC fell by **0.154**. The timing covers index retrieval alone. A deployment decision would also need end-to-end timing and a check of missed defects at the chosen threshold.
+
+I built this prototype for my CMPSC 580 research project at Allegheny College. The experiments combine right-angle rotations and reflections, FAISS product quantization and extreme value theory for threshold selection.
+
+## Run locally
 
 I have verified that this prototype runs natively on **Windows, macOS, and Linux** using GitHub Actions. It will use a GPU automatically if one is available, but it is explicitly designed and optimized to run on a standard CPU — no GPU needed.
 
@@ -42,7 +38,7 @@ I have verified that this prototype runs natively on **Windows, macOS, and Linux
 Open your terminal (macOS/Linux) or Git Bash / Command Prompt (Windows) and run:
 
 ```bash
-git clone https://github.com/javito350/Object_Detector_For_Control_Quality_for_Factories.git
+git clone https://github.com/jbejaran-bit/Object_Detector_For_Control_Quality_for_Factories.git
 cd Object_Detector_For_Control_Quality_for_Factories
 ```
 
@@ -140,18 +136,7 @@ python src/run_demo.py data/bottle/test/broken_large/000.png --verbose
 > 📝 Substitute `data/bottle/test/broken_large/000.png` with any valid image path from your
 > downloaded dataset.
 
-**Example Output:**
-
-When running the command above on a defective bottle, you will see output like this:
-
-```bash
-[INFO]  Loading memory bank... done (38 MB)
-[INFO]  Running retrieval... done (12.73 ms)
-[RESULT] Anomaly Score: 0.847  |  Status: FAIL
-[INFO]  Heatmap saved to presentation_results/bottle_000_heatmap.png
-```
-
-![Example Heatmap Output](images/bottle_m16_heatmap_rank1.png)
+The script prints the anomaly score and threshold. Compare the output with the [example heatmap](images/bottle_m16_heatmap_rank1.png).
 
 To run batch inference on an entire folder at once:
 
@@ -192,7 +177,7 @@ python final_csv_exports/summarize_seeded_bits8_markdown.py \
 
 ---
 
-## 📊 Core Empirical Results (N=10 support shots)
+## Benchmark
 
 Evaluated on the MVTec AD benchmark across 5 random support-set seeds under the deployed 8-bit
 FAISS IVF-PQ configuration:
