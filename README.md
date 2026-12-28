@@ -24,7 +24,7 @@ I built this prototype for my CMPSC 580 research project at Allegheny College. T
 
 ## Run locally
 
-I have verified that this prototype runs natively on **Windows, macOS, and Linux** using GitHub Actions. It will use a GPU automatically if one is available, but it is explicitly designed and optimized to run on a standard CPU — no GPU needed.
+This prototype is designed to run on **Windows, macOS, and Linux** and to use a GPU automatically if one is available, but it is explicitly designed and optimized to run on a standard CPU — no GPU needed. Note: this repository currently has no CI workflow, so cross-platform runs are not automatically verified here; the benchmark numbers above are from the research report, not from a CI run.
 
 **Prerequisites:** Install these two tools first if you do not already have them:
 - [Git](https://git-scm.com/downloads)
