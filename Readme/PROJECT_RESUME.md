@@ -18,7 +18,7 @@ Manufacturing quality control is a bottleneck for small-to-medium factories:
 **G-CNN Defect Detection System** leveraging:
 - **Symmetry-aware feature extraction** (horizontal, vertical, and rotational symmetry)
 - **Memory bank architecture** for anomaly detection without large defect training sets
-- **FastAPI-based web interface** for production deployment
+- **Static demo page** (no live inference; a FastAPI REST API is future work)
 - **Real-time heatmap visualization** showing exactly where defects are detected
 
 ---

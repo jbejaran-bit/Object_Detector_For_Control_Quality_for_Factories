@@ -1,0 +1,2 @@
+# Test-only dependencies (see .github/workflows/ci.yml).
+pytest==8.3.4

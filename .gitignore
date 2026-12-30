@@ -87,3 +87,6 @@ presentation_results/
 *.pkl
 *.pickle
 qualitative_results_m_ablation/
+
+# Committed primary result CSVs (provenance for reported AUROC means)
+!final_csv_exports/*.csv

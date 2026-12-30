@@ -102,7 +102,7 @@ Unlike standard anomaly detection that requires balanced datasets, this system l
 
 ```bash
 # Clone the repository
-git clone https://github.com/javito350/Moon_Symmetry_Experiment.git
+git clone https://github.com/jbejaran-bit/Object_Detector_For_Control_Quality_for_Factories.git
 cd "quality control for factories"  # or: cd "<your-project-folder>"
 
 # Create a Python virtual environment
@@ -359,7 +359,7 @@ If you use this work in research, please cite:
   title={Symmetry-Aware Anomaly Detection for Manufacturing Quality Control},
   author={Javier},
   year={2024},
-  howpublished={\url{https://github.com/javito350/Object_Detector_For_Control_Quality_for_Factories}}
+  howpublished={\url{https://github.com/jbejaran-bit/Object_Detector_For_Control_Quality_for_Factories}}
 }
 ```
 

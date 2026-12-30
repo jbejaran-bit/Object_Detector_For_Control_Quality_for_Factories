@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OptiQC — static demo</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 880px; padding: 0 1rem; line-height: 1.5; }
+  table { border-collapse: collapse; margin: 1rem 0; }
+  th, td { border: 1px solid #ccc; padding: .4rem .8rem; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  .note { background: #fff8e1; border: 1px solid #e0c36a; padding: .8rem 1rem; }
+  canvas, img { max-width: 100%; }
+  .row { display: flex; gap: 1rem; flex-wrap: wrap; }
+  figure { flex: 1 1 320px; margin: 0; }
+  figcaption { font-size: .9rem; color: #444; }
+</style>
+</head>
+<body>
+<h1>OptiQC — industrial defect detection on a CPU</h1>
+<p>Static explainer demo. It does <strong>not</strong> run the detector in your
+browser: live inference needs the model weights and dataset (see the README).
+What you can do here is threshold the example anomaly heatmap yourself —
+the same heatmap&nbsp;→&nbsp;binary-mask step the pipeline performs with its
+EVT-calibrated pixel threshold.</p>
+
+<h2>Try the threshold step</h2>
+<div class="row">
+  <figure>
+    <img id="heatmap" src="../images/bottle_m16_heatmap_rank1.png"
+         alt="Bottle inspection example showing where the detector found an anomaly">
+    <figcaption>Example inspection heatmap from the repository.</figcaption>
+  </figure>
+  <figure>
+    <canvas id="mask" width="640" height="480"></canvas>
+    <figcaption>Pixels whose red intensity is above the slider value.
+    This is a visualisation of thresholding, not a re-run of the model.</figcaption>
+  </figure>
+</div>
+<label>Threshold: <span id="value">160</span>
+  <input id="threshold" type="range" min="0" max="255" value="160" style="width:100%">
+</label>
+
+<h2>What 8-bit compression changed (research report)</h2>
+<table>
+  <tr><th>Measure</th><th>Baseline</th><th>8-bit FAISS IVF-PQ</th></tr>
+  <tr><td>CPU retrieval time</td><td>658 ms</td><td>12.73 ms</td></tr>
+  <tr><td>Index memory</td><td>450 MB</td><td>38 MB</td></tr>
+  <tr><td>Image AUROC</td><td>0.933</td><td>0.779</td></tr>
+</table>
+<p>Retrieval was about 52× faster, but image AUROC fell by 0.154. The timing
+covers index retrieval alone, not end-to-end inspection.</p>
+
+<p class="note">Provenance: these numbers are from the research report in
+<code>docs/</code> (5 support-set seeds, MVTec AD). They are not reproduced by
+CI — the seed result CSVs and the full MVTec images are not in this
+repository, and the weights are Git LFS objects. See the README benchmark
+section for exactly what is needed to rerun the evaluation.</p>
+
+<script>
+const img = document.getElementById('heatmap');
+const canvas = document.getElementById('mask');
+const slider = document.getElementById('threshold');
+const label = document.getElementById('value');
+function draw() {
+  if (!img.complete || !img.naturalWidth) return;
+  canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(img, 0, 0);
+  const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const t = Number(slider.value); label.textContent = t;
+  for (let i = 0; i < frame.data.length; i += 4) {
+    const on = frame.data[i] > t;
+    frame.data[i] = on ? 255 : 30;
+    frame.data[i + 1] = on ? 60 : 30;
+    frame.data[i + 2] = on ? 60 : 30;
+  }
+  ctx.putImageData(frame, 0, 0);
+}
+img.addEventListener('load', draw);
+slider.addEventListener('input', draw);
+draw();
+</script>
+</body>
+</html>
