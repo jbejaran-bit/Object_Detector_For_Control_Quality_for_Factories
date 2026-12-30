@@ -2,7 +2,7 @@
 
 **Date**: February 15, 2024  
 **Project**: Moon Symmetry Experiment - Anomaly Detection for Manufacturing  
-**Repository**: https://github.com/javito350/Object_Detector_For_Control_Quality_for_Factories
+**Repository**: https://github.com/jbejaran-bit/Object_Detector_For_Control_Quality_for_Factories
 
 ---
 
@@ -249,7 +249,7 @@ e73a238 Unify demo entry and update samples
 
 ## 🔗 Repository URL
 
-**GitHub URL**: https://github.com/javito350/Object_Detector_For_Control_Quality_for_Factories
+**GitHub URL**: https://github.com/jbejaran-bit/Object_Detector_For_Control_Quality_for_Factories
 
 **Direct Links to Documentation**:
 - [README.md](README.md) - Project overview

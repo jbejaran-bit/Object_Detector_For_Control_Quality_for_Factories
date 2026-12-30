@@ -124,7 +124,7 @@ sudo apt install git
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/javito350/Moon_Symmetry_Experiment.git
+git clone https://github.com/jbejaran-bit/Object_Detector_For_Control_Quality_for_Factories.git
 cd "quality control for factories"  # or: cd "<your-project-folder>"
 
 # 2. Create a virtual environment with uv
@@ -148,7 +148,7 @@ python -c "import torch; import torchvision; print('Installation successful!')"
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/javito350/Moon_Symmetry_Experiment.git
+git clone https://github.com/jbejaran-bit/Object_Detector_For_Control_Quality_for_Factories.git
 cd "quality control for factories"  # or: cd "<your-project-folder>"
 
 # 2. Create a virtual environment
@@ -181,7 +181,7 @@ The system requires pre-trained model weights. Download them:
 
 ```bash
 # Option 1: From GitHub (if hosted)
-wget https://github.com/javito350/Moon_Symmetry_Experiment/releases/download/v1.0/weights.tar.gz
+wget https://github.com/jbejaran-bit/Object_Detector_For_Control_Quality_for_Factories/releases/download/v1.0/weights.tar.gz
 tar -xzf weights.tar.gz
 
 # Option 2: Manual download

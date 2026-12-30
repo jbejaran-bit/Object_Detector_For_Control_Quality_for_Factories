@@ -2,7 +2,7 @@
 
 Can a visual inspection system find defects with only ten reference images per category? I tested how much detection quality a smaller search index gives up in exchange for faster retrieval on a CPU.
 
-[Inspect a bottle example](images/bottle_m16_heatmap_rank1.png) · [Run the demo](src/run_demo.py) · [Read the research report](docs/Javier_Bejarano_Research_Report.pdf.pdf) · [See the benchmark](#benchmark)
+[Inspect a bottle example](images/bottle_m16_heatmap_rank1.png) · [Static demo](demo/index.html) · [Run the demo script](src/run_demo.py) · [Read the research report](docs/Javier_Bejarano_Research_Report.pdf.pdf) · [See the benchmark](#benchmark)
 
 ![Bottle inspection example showing where the detector found an anomaly](images/bottle_m16_heatmap_rank1.png)
 
@@ -24,12 +24,12 @@ I built this prototype for my CMPSC 580 research project at Allegheny College. T
 
 ## Run locally
 
-This prototype is designed to run on **Windows, macOS, and Linux** and to use a GPU automatically if one is available, but it is explicitly designed and optimized to run on a standard CPU — no GPU needed. Note: this repository currently has no CI workflow, so cross-platform runs are not automatically verified here; the benchmark numbers above are from the research report, not from a CI run.
+This prototype is designed to run on **Windows, macOS, and Linux** and to use a GPU automatically if one is available, but it is explicitly designed and optimized to run on a standard CPU — no GPU needed. CI (`.github/workflows/ci.yml`, Ubuntu + Python 3.11) syntax-checks all sources and runs the unit tests in `tests/`; it does not rerun the benchmark, and Windows/macOS runs are not automatically verified. The benchmark numbers above are from the research report, not from a CI run.
 
 **Prerequisites:** Install these two tools first if you do not already have them:
 - [Git](https://git-scm.com/downloads)
 - [uv](https://docs.astral.sh/uv/getting-started/installation/) (An extremely fast Python package manager written in Rust)
-- Python 3.9–3.11
+- Python 3.11 (the version CI tests; dependencies are pinned in `requirements.txt`)
 
 ---
 
@@ -40,6 +40,8 @@ Open your terminal (macOS/Linux) or Git Bash / Command Prompt (Windows) and run:
 ```bash
 git clone https://github.com/jbejaran-bit/Object_Detector_For_Control_Quality_for_Factories.git
 cd Object_Detector_For_Control_Quality_for_Factories
+git lfs pull   # weights/*.pth, data/*.h5 and data/*.tar are Git LFS objects;
+               # without this step they are 134-byte pointer files, not data
 ```
 
 ---
@@ -49,7 +51,8 @@ cd Object_Detector_For_Control_Quality_for_Factories
 Because we are using `uv`, you can create an isolated virtual environment and install all of the project requirements in a single, lightning-fast step:
 
 ```bash
-uv venv
+uv venv --python 3.11
+uv pip install --index-url https://download.pytorch.org/whl/cpu torch==2.5.1 torchvision==0.20.1
 uv pip install -r requirements.txt
 ```
 
@@ -69,38 +72,37 @@ Then **activate** the environment using the command for your operating system:
 
 **Dataset (MVTec AD):**
 
-You can find the required dataset for this project hosted here:
-**[Project Data Repository](https://github.com/javito350/Quality_Control_Factory_Data)**
-
-Download the .zip archive from the repository, then extract it into the project root (Windows: right-click → Extract All | macOS/Linux: run unzip Quality_Control_Factory_Data.zip).
-Once downloaded, extract it so your project folder looks exactly like this:
+The evaluation code reads `data/mvtec/<category>/` (see
+`src/conference_multiclass_eval.py`). This repository ships only the MVTec
+licence/readme files under `data/mvtec/` — not the images. Download MVTec AD
+from its official source (or the author's data mirror,
+**[Project Data Repository](https://github.com/javito350/Quality_Control_Factory_Data)**,
+an earlier account) and arrange it as:
 
 ```plaintext
 Object_Detector_For_Control_Quality_for_Factories/
 ├── data/
-│   ├── bottle/
-│   │   ├── train/
-│   │   │   └── good/
-│   │   └── test/
-│   ├── screw/
-│   │   ├── train/
-│   │   └── test/
-│   └── ... (other categories)
+│   └── mvtec/
+│       ├── bottle/
+│       │   ├── train/good/
+│       │   ├── test/
+│       │   └── ground_truth/
+│       ├── screw/
+│       └── ... (other categories)
 ├── src/
 ├── weights/
 └── ...
 ```
 
-**Model Weights:**
+**Model weights:**
 
-The pre-trained model weights file (`calibrated_inspector.pth`) is located in the root of the Quality_Control_Factory_Data repository. Download it directly and place it inside your local `weights/` folder. The file is approximately 85 MB. To verify the download is not corrupt, confirm the file size matches before running the system.
+`weights/calibrated_inspector.pth` is a Git LFS object in this repository
+(278,782,029 bytes ≈ 266 MiB). `git lfs pull` in Step 1 downloads it; verify
+the file is that size, not a 134-byte LFS pointer, before running.
 
-```plaintext
-weights/calibrated_inspector.pth
-```
-
-> ⚠️ The system will not run without this file. If you see a `FileNotFoundError` mentioning
-> `calibrated_inspector.pth`, check that the file is in the `weights/` folder.
+> ⚠️ The system will not run without the real weights file. If you see a
+> `FileNotFoundError` mentioning `calibrated_inspector.pth`, check that
+> `git lfs pull` completed and the file is in `weights/`.
 
 ---
 
@@ -130,10 +132,10 @@ Run the inspection pipeline on one image. The system will print the anomaly scor
 and save a heatmap visualization into `presentation_results/`.
 
 ```bash
-python src/run_demo.py data/bottle/test/broken_large/000.png --verbose
+python src/run_demo.py data/mvtec/bottle/test/broken_large/000.png --verbose
 ```
 
-> 📝 Substitute `data/bottle/test/broken_large/000.png` with any valid image path from your
+> 📝 Substitute `data/mvtec/bottle/test/broken_large/000.png` with any valid image path from your
 > downloaded dataset.
 
 The script prints the anomaly score and threshold. Compare the output with the [example heatmap](images/bottle_m16_heatmap_rank1.png).
@@ -141,7 +143,7 @@ The script prints the anomaly score and threshold. Compare the output with the [
 To run batch inference on an entire folder at once:
 
 ```bash
-python src/run_demo.py data/bottle/test/broken_large/
+python src/run_demo.py data/mvtec/bottle/test/broken_large/
 ```
 
 ---
@@ -188,6 +190,19 @@ FAISS IVF-PQ configuration:
 | **Mean Pixel AUROC** | 0.9013 ± 0.0064 |
 | **Memory Footprint** | 38 MB |
 | **Retrieval Latency** | 12.73 ms (CPU) |
+
+Provenance and reproducibility: the AUROC means above aggregate exactly
+from the per-seed result CSVs now committed in `final_csv_exports/`
+(5 seeds x 15 categories: image AUROC 0.7792, pixel AUROC 0.9013;
+originally published in the author's data repository,
+javito350/Quality_Control_Factory_Data). The 38 MB / 12.73 ms figures and
+the exact-search baseline (0.933 AUROC, 658 ms, 450 MB) are as reported in
+`docs/Javier_Bejarano_Research_Report.pdf.pdf` and are not derivable from
+the CSVs. Rerunning the 5-seed evaluation itself still needs the full
+MVTec AD images plus the LFS weights above, so the underlying runs cannot
+be reproduced from a plain clone alone, and CI does not verify them. The unit
+tests in `tests/` cover the EVT thresholding, memory-bank validation/query,
+metrics, and CSV aggregation logic on synthetic data.
 
 ---
 
